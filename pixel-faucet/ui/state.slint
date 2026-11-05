@@ -107,6 +107,8 @@ export global Faucet {
     // Settings panel (the gear, top right), and whether it's showing a refill invoice
     in-out property <bool> owner-open;
     in-out property <bool> refill-view;
+    // Settings is asking whether to set sats given away and claims back to zero
+    in-out property <bool> stats-confirm;
     callback set-drip(int);
     callback set-cooldown(int);
     callback set-animated(bool);
@@ -114,6 +116,8 @@ export global Faucet {
     callback request-refill(int);
     callback close-refill();
     callback reclaim();
+    // Set sats given away and claims back to zero (the wallet is untouched)
+    callback reset-stats();
     // Fill `mints`
     callback open-mints();
     // Move to the mint at this URL; true leaves the sats at the old mint

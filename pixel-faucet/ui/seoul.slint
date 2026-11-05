@@ -919,17 +919,55 @@ component OwnerSheet inherits Rectangle {
         height: SeoulLayout.rule;
         background: Btc.ink;
     }
+    // Nothing to reset until something has been given away
+    property <bool> has-stats: Faucet.sats-given > 0 || Faucet.drips-given > 0;
+    property <bool> confirming: Faucet.stats-confirm && root.has-stats;
+    property <string> claims: Faucet.drips-given == 1 ? "1 claim" : "\{Fmt.sats(Faucet.drips-given)} claims";
     if root.main: Aside {
         x: 32px;
         y: 554px;
-        width: parent.width - 64px;
-        text: Faucet.message != "" ? Faucet.message
+        width: parent.width - 64px - (root.has-stats && !root.confirming ? 168px : 0);
+        text: root.confirming
+            ? "Reset \{Fmt.sats(Faucet.sats-given)} sats given away and \{root.claims} to zero?"
+            : Faucet.message != "" ? Faucet.message
             : "\{Fmt.sats(Faucet.balance)} \{Fmt.unit(Faucet.balance)} in the faucet, \{Fmt.sats(Faucet.sats-given)} given away";
         font-size: 22px;
-        color: Faucet.message != "" ? Btc.accent-text : Btc.muted;
+        color: root.confirming || Faucet.message != "" ? Btc.accent-text : Btc.muted;
         overflow: elide;
     }
-    if root.main: HorizontalLayout {
+    if root.main && root.has-stats && !root.confirming: Button {
+        x: parent.width - 32px - self.width;
+        y: 552px;
+        width: 156px;
+        height: 34px;
+        text: "RESET STATS";
+        font-size: 13px;
+        clicked => { Faucet.stats-confirm = true; }
+    }
+    if root.main && root.confirming: HorizontalLayout {
+        x: 32px;
+        y: 594px;
+        width: parent.width - 64px;
+        height: 64px;
+        spacing: 8px;
+        Button {
+            horizontal-stretch: 1;
+            text: "CANCEL";
+            font-size: 17px;
+            clicked => { Faucet.stats-confirm = false; }
+        }
+        Button {
+            horizontal-stretch: 1;
+            dark: true;
+            text: "RESET TO ZERO";
+            font-size: 17px;
+            clicked => {
+                Faucet.stats-confirm = false;
+                Faucet.reset-stats();
+            }
+        }
+    }
+    if root.main && !root.confirming: HorizontalLayout {
         x: 32px;
         y: 594px;
         width: parent.width - 64px;

@@ -747,16 +747,54 @@ component OwnerSheet inherits Rectangle {
             }
         }
     }
+    // Nothing to reset until something has been given away
+    property <bool> has-stats: Faucet.sats-given > 0 || Faucet.drips-given > 0;
+    property <bool> confirming: Faucet.stats-confirm && root.has-stats;
+    property <string> claims: Faucet.drips-given == 1 ? "1 claim" : "\{Fmt.sats(Faucet.drips-given)} claims";
     if root.main: Line {
         x: 40px;
         y: 568px;
-        width: parent.width - 80px;
-        text: Faucet.message != "" ? Faucet.message
+        width: parent.width - 80px - (root.has-stats && !root.confirming ? 156px : 0);
+        text: root.confirming
+            ? "Reset \{Fmt.sats(Faucet.sats-given)} sats given away and \{root.claims} to zero?"
+            : Faucet.message != "" ? Faucet.message
             : "\{Fmt.sats(Faucet.balance)} \{Fmt.unit(Faucet.balance)} in the faucet · \{Fmt.sats(Faucet.sats-given)} given away";
-        color: Faucet.message != "" ? Ui.brand-lightest : Ui.dim;
+        color: root.confirming || Faucet.message != "" ? Ui.brand-lightest : Ui.dim;
         overflow: elide;
     }
-    if root.main: HorizontalLayout {
+    if root.main && root.has-stats && !root.confirming: Pill {
+        x: parent.width - 40px - self.width;
+        y: 562px;
+        width: 140px;
+        height: 38px;
+        font-size: 18px;
+        text: "Reset stats";
+        clicked => { Faucet.stats-confirm = true; }
+    }
+    if root.main && root.confirming: HorizontalLayout {
+        x: 40px;
+        y: 606px;
+        width: parent.width - 80px;
+        height: 72px;
+        spacing: 16px;
+        Pill {
+            horizontal-stretch: 1;
+            height: 72px;
+            text: "Cancel";
+            clicked => { Faucet.stats-confirm = false; }
+        }
+        Pill {
+            horizontal-stretch: 1;
+            height: 72px;
+            light: true;
+            text: "Reset to zero";
+            clicked => {
+                Faucet.stats-confirm = false;
+                Faucet.reset-stats();
+            }
+        }
+    }
+    if root.main && !root.confirming: HorizontalLayout {
         x: 40px;
         y: 606px;
         width: parent.width - 80px;

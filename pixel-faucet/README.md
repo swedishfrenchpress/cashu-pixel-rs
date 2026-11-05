@@ -10,7 +10,7 @@ The screen always shows one token QR, 21 sats by default. When someone scans and
 - **Small tokens:** tokens drop their DLEQ proofs. The proofs let a wallet verify a token offline, but they nearly double its length, and a phone claiming the token is online anyway. The faucet encodes tokens itself and leaves the `d` key out. CDK would write it as `null`, and Macadamia (CashuSwift) rejects the whole token when it does.
 - **Animated QR by default:** tokens over 300 characters are shown as animated QRs (NUT-16), about 49×49 modules per frame at 5 frames a second. The frames are built from the faucet's own encoding, not by CDK's encoder, which would put the `null` back. The owner panel can switch to one static QR, for wallets without NUT-16.
 - **Exact-size QRs:** QR codes are rendered in Rust at their exact on-screen size and drawn 1:1. Slint's software renderer drops the last rows and columns when it scales an image by a non-integer factor.
-- **Settings:** the gear at the top right. From there you can set the sats per drip, the time between drips (off, 30 s, 1 min or 5 min), animated or static QR, the theme and the mint; refill with Lightning; take back unclaimed tokens; or exit to the desktop.
+- **Settings:** the gear at the top right. From there you can set the sats per drip, the time between drips (off, 30 s, 1 min or 5 min), animated or static QR, the theme and the mint; refill with Lightning; take back unclaimed tokens; reset the sats given away and the claim count to zero (after a confirm; the wallet is untouched); or exit to the desktop.
 
 ## Themes
 

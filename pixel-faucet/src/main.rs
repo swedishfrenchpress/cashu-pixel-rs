@@ -444,6 +444,8 @@ enum Cmd {
     Refill(u64),
     CloseRefill,
     Reclaim,
+    /// Set sats given away and claims back to zero
+    ResetStats,
     ListMints,
     /// Move to another mint, taking the sats along over Lightning unless `leave_sats`
     SwitchMint { url: String, leave_sats: bool },
@@ -624,6 +626,12 @@ impl Dispenser {
                         f.set_refill_received(0);
                     });
                 }
+            }
+            Cmd::ResetStats => {
+                self.saved.drips_given = 0;
+                self.saved.sats_given = 0;
+                self.saved.store(&self.path);
+                self.show_stats().await;
             }
             Cmd::ListMints => self.list_mints().await,
             Cmd::SwitchMint { url, leave_sats } => self.switch_mint(&url, leave_sats).await,
@@ -1053,6 +1061,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     state.on_open_mints(move || send_list(Cmd::ListMints));
     let send_switch = send.clone();
     state.on_switch_mint(move |url, leave_sats| send_switch(Cmd::SwitchMint { url: url.to_string(), leave_sats }));
+    let send_reset = send.clone();
+    state.on_reset_stats(move || send_reset(Cmd::ResetStats));
     state.on_reclaim(move || send(Cmd::Reclaim));
     state.on_exit_app(|| {
         let _ = slint::quit_event_loop();

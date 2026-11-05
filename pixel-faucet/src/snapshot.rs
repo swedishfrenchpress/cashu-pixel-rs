@@ -164,6 +164,9 @@ pub fn run(dir: &Path) -> Result<(), Box<dyn Error>> {
         f.set_phase(Phase::Dripping);
         f.set_owner_open(true);
         shoot(&format!("{}-7-owner", prefix))?;
+        f.set_stats_confirm(true);
+        shoot(&format!("{}-7b-owner-reset-stats", prefix))?;
+        f.set_stats_confirm(false);
         f.set_refill_amount(5000);
         f.set_refill_view(true);
         shoot(&format!("{}-8-owner-refill", prefix))?;
